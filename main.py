@@ -545,18 +545,32 @@ document.getElementById('bookingForm').addEventListener('submit', async(e) => {
 });
 </script>
 
-<!-- ── Vapi Widget ──────────────────────────────────────────────────── -->
-<script defer>
-<script defer>
-  const vapiScript = document.createElement('script');
-  vapiScript.src = 'https://unpkg.com/@vapi-ai/web@latest';
-  vapiScript.onload = () => {
-    const vapi = new Vapi('42b541ad-77ff-4d12-96dc-cfd38ef98be0');
-        vapi.start('739fe918-5e32-4867-8d69-fb0a0343a240');
+<!-- ── Vapi Web Widget (botão flutuante) ─────────────────────────── -->
+<script>
+(function(d,t){
+  var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
+  g.src="https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js";
+  g.defer=true;g.async=true;s.parentNode.insertBefore(g,s);
+  g.onload=function(){
+    window.vapiSDK.run({
+      apiKey: "42b541ad-77ff-4d12-96dc-cfd38ef98be0",
+      assistant: {assistantId:"739fe918-5e32-4867-8d69-fb0a0343a240"},
+      config: {
+        position: "bottom-right", offset: "40px",
+        idle:{
+          color:"#1a6e5c", type:"pill",
+          title:"Fale connosco 🎤", subtitle:"Assistente Dermavita",
+          icon:"https://unpkg.com/lucide-static@0.321.0/icons/phone.svg",
+        },
+        active:{
+          color:"#c9785c", type:"pill",
+          title:"Chamada em curso...", subtitle:"Clique para terminar",
+          icon:"https://unpkg.com/lucide-static@0.321.0/icons/phone-off.svg",
+        },
+      }
+    });
   };
-  document.head.appendChild(vapiScript);
-</script>
-
+})(document,"script");
 </script>
 
 </body>
