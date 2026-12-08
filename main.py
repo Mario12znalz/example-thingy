@@ -551,8 +551,8 @@ document.getElementById('bookingForm').addEventListener('submit', async(e) => {
   const vapiScript = document.createElement('script');
   vapiScript.src = 'https://unpkg.com/@vapi-ai/web@latest';
   vapiScript.onload = () => {
-    const vapi = new Vapi(42b541ad-77ff-4d12-96dc-cfd38ef98be0);          ← TUA API KEY
-    vapi.start(739fe918-5e32-4867-8d69-fb0a0343a240);           ← ID DO ASSISTANT
+    const vapi = new Vapi('42b541ad-77ff-4d12-96dc-cfd38ef98be0');
+        vapi.start('739fe918-5e32-4867-8d69-fb0a0343a240');
   };
   document.head.appendChild(vapiScript);
 </script>
