@@ -1,8 +1,8 @@
 """
-Clínica Dermavita — Demo Site
+Dermavita Clinic — Demo Site
 ─────────────────────────────
-Site de exemplo para prospecção comercial.
-Serve landing page + webhook Vapi + simula agendamento.
+Demo site for commercial prospecting.
+Landing page + Vapi webhook + booking simulation.
 
 Deploy no Render:
   1. git push para GitHub
@@ -20,9 +20,9 @@ import uvicorn
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("dermavita")
 
-app = FastAPI(title="Clínica Dermavita", version="1.0.0")
+app = FastAPI(title="Dermavita Clinic", version="1.0.0")
 
-# ── Base de dados simulada (em memória) ──────────────────────────────
+# ── Simulated database (in-memory) ──────────────────────────────
 SLOTS = []
 HORARIOS = ["09:00","09:30","10:00","10:30","11:00","11:30",
             "14:00","14:30","15:00","15:30","16:00","16:30"]
@@ -37,20 +37,20 @@ def gerar_slots(dias=14):
 gerar_slots()
 
 SERVICOS = [
-    {"nome": "Consulta Dermatologia", "duracao": "30 min", "preco": "€85"},
-    {"nome": "Medicina Estética", "duracao": "45 min", "preco": "€120"},
-    {"nome": "Tratamento Laser", "duracao": "60 min", "preco": "€150"},
-    {"nome": "Consulta de Acompanhamento", "duracao": "20 min", "preco": "€55"},
+    {"nome": "Dermatology Consultation", "duracao": "30 min", "preco": "$185"},
+    {"nome": "Aesthetic Medicine", "duracao": "45 min", "preco": "$250"},
+    {"nome": "Laser Treatment", "duracao": "60 min", "preco": "$350"},
+    {"nome": "Follow-up Visit", "duracao": "20 min", "preco": "$125"},
 ]
 
-# ── PÁGINA PRINCIPAL ───────────────────────────────────────────────────
+# ── LANDING PAGE ───────────────────────────────────────────────────
 
 LANDING_PAGE = r"""<!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="en-US">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Clínica Dermavita — Dermatologia & Medicina Estética</title>
+<title>Dermavita — Dermatology & Aesthetic Medicine</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ── RESET ── */
@@ -198,12 +198,12 @@ footer a:hover{color:#fff}
   <nav>
     <a href="#" class="logo">Dermavita<span>.</span></a>
     <ul class="nav-links">
-      <li><a href="#servicos">Serviços</a></li>
-      <li><a href="#sobre">Sobre</a></li>
-      <li><a href="#como-funciona">Como Funciona</a></li>
-      <li><a href="#voice">Voz AI</a></li>
-      <li><a href="#contactos">Contactos</a></li>
-      <li><a href="#contactos" class="btn-nav">Marcar Consulta</a></li>
+      <li><a href="#servicos">Services</a></li>
+      <li><a href="#sobre">About</a></li>
+      <li><a href="#como-funciona">How It Works</a></li>
+      <li><a href="#voice">AI Voice</a></li>
+      <li><a href="#contactos">Contact</a></li>
+      <li><a href="#contactos" class="btn-nav">Book Appointment</a></li>
     </ul>
   </nav>
 </header>
@@ -212,11 +212,11 @@ footer a:hover{color:#fff}
 <section class="hero">
   <div class="hero-content">
     <div class="hero-text">
-      <h1>A sua pele merece <span>cuidado inteligente</span></h1>
-      <p>Na Dermavita, combinamos dermatologia de excelência com tecnologia de voz AI para tornar as marcações mais rápidas e humanas.</p>
+      <h1>Your skin deserves <span>smart care</span></h1>
+      <p>At Dermavita, we combine expert dermatology with AI voice technology to make bookings faster and more human.</p>
       <div class="hero-buttons">
-        <a href="#contactos" class="btn btn-primary">📅 Marcar Consulta</a>
-        <a href="#voice" class="btn btn-secondary">🎧 Ouvir Assistente</a>
+        <a href="#contactos" class="btn btn-primary">📅 Book Appointment</a>
+        <a href="#voice" class="btn btn-secondary">🎧 Try AI Assistant</a>
       </div>
     </div>
     <div class="hero-mockup">
@@ -227,28 +227,28 @@ footer a:hover{color:#fff}
               <div class="phone-avatar">👩‍⚕️</div>
               <div class="phone-header-text">
                 <h4>Dermavita</h4>
-                <p>Assistente Virtual</p>
+                <p>Virtual Assistant</p>
               </div>
               <div class="status"></div>
             </div>
             <div class="chat-area" id="chat-demo">
               <div class="message ia">
-                <span class="label">ASSISTENTE DERMAVITA</span>
-                Olá! 🌿 Sou a assistente virtual da Dermavita. Como posso ajudar? Quer marcar uma consulta?
+                <span class="label">DERMAVITA ASSISTANT</span>
+                Hi! 🌿 I'm the Dermavita virtual assistant. How can I help? Would you like to book an appointment?
               </div>
               <div class="message cliente">
-                Gostaria de marcar dermatologia para esta semana.
+                I'd like to book a dermatology appointment this week.
               </div>
               <div class="message ia">
-                <span class="label">ASSISTENTE DERMAVITA</span>
-                Claro! Temos disponibilidade amanhã às 10h, 11h30 e 14h. Ou quarta às 9h, 15h e 16h30. Qual prefere?
+                <span class="label">DERMAVITA ASSISTANT</span>
+                Sure! We have availability tomorrow at 10am, 11:30am and 2pm. Or Wednesday at 9am, 3pm and 4:30pm. Which works best?
               </div>
               <div class="typing-dots" id="typing-demo" style="display:none">
                 <span></span><span></span><span></span>
               </div>
             </div>
             <div class="chat-input">
-              <input type="text" placeholder="Escreva ou fale..." disabled>
+              <input type="text" placeholder="Type or speak..." disabled>
               <button>→</button>
             </div>
           </div>
@@ -262,33 +262,33 @@ footer a:hover{color:#fff}
 <section class="section" id="servicos">
   <div class="section-inner">
     <div class="section-title">
-      <h2>Os Nossos Serviços</h2>
-      <p>Cuidados especializados para cada tipo de pele, com tecnologia de ponta e atendimento personalizado.</p>
+      <h2>Os Nossos Services</h2>
+      <p>Specialized care for every skin type, with cutting-edge technology and personalized attention.</p>
     </div>
     <div class="services-grid">
       <div class="service-card">
         <div class="service-icon">🔬</div>
-        <h3>Consulta Dermatologia</h3>
-        <p>Diagnóstico e tratamento de doenças da pele, cabelo e unhas com especialistas dedicados.</p>
-        <div class="price">€85</div>
+        <h3>Dermatology Consultation</h3>
+        <p>Diagnosis and treatment of skin, hair, and nail conditions with dedicated specialists.</p>
+        <div class="price">$185</div>
       </div>
       <div class="service-card">
         <div class="service-icon">✨</div>
-        <h3>Medicina Estética</h3>
-        <p>Procedimentos minimamente invasivos para rejuvenescimento facial e corporal personalizados.</p>
-        <div class="price">€120</div>
+        <h3>Aesthetic Medicine</h3>
+        <p>Minimally invasive procedures for personalized facial and body rejuvenation.</p>
+        <div class="price">$250</div>
       </div>
       <div class="service-card">
         <div class="service-icon">💡</div>
-        <h3>Tratamento Laser</h3>
-        <p>Remoção de lesões, revitalização da pele e depilação a laser com equipamentos de última geração.</p>
-        <div class="price">€150</div>
+        <h3>Laser Treatment</h3>
+        <p>Lesion removal, skin revitalization, and laser hair removal with state-of-the-art equipment.</p>
+        <div class="price">$350</div>
       </div>
       <div class="service-card">
         <div class="service-icon">📋</div>
-        <h3>Acompanhamento</h3>
-        <p>Consultas de seguimento personalizadas para garantir os melhores resultados do seu tratamento.</p>
-        <div class="price">€55</div>
+        <h3>Follow-up Visit</h3>
+        <p>Personalized follow-up consultations to ensure the best results from your treatment.</p>
+        <div class="price">$125</div>
       </div>
     </div>
   </div>
@@ -299,21 +299,21 @@ footer a:hover{color:#fff}
   <div class="section-inner">
     <div class="about-grid">
       <div class="about-text">
-        <h3>Excelência em cuidados de pele desde 2018</h3>
-        <p>A Clínica Dermavita nasceu da paixão pela dermatologia e do desejo de oferecer um atendimento mais humano, acessível e eficiente.</p>
-        <p>A nossa equipa é composta por médicos especialistas que aliam experiência clínica às tecnologias mais avançadas — incluindo inteligência artificial para agilizar o agendamento e o acompanhamento de pacientes.</p>
+        <h3>Excellence in skin care since 2018</h3>
+        <p>Dermavita was born from a passion for dermatology and a desire to offer more human, accessible, and efficient care.</p>
+        <p>Our team consists of specialist doctors who combine clinical experience with the most advanced technologies — including AI to streamline scheduling and patient follow-up.</p>
         <div class="stats">
           <div class="stat">
             <div class="stat-value">5000+</div>
-            <div class="stat-label">Pacientes</div>
+            <div class="stat-label">Patients</div>
           </div>
           <div class="stat">
             <div class="stat-value">98%</div>
-            <div class="stat-label">Satisfação</div>
+            <div class="stat-label">Satisfaction</div>
           </div>
           <div class="stat">
             <div class="stat-value">12</div>
-            <div class="stat-label">Especialistas</div>
+            <div class="stat-label">Specialists</div>
           </div>
         </div>
       </div>
@@ -328,24 +328,24 @@ footer a:hover{color:#fff}
 <section class="section" id="como-funciona">
   <div class="section-inner">
     <div class="section-title">
-      <h2>Como Funciona a Marcação por Voz</h2>
-      <p>Da chamada à confirmação em segundos. Sem esperas, sem formulários.</p>
+      <h2>How It Works a Marcação por Voz</h2>
+      <p>From call to confirmation in seconds. No waiting, no forms.</p>
     </div>
     <div class="steps">
       <div class="step">
         <div class="step-number">1</div>
-        <h3>📞 Liga ou Fala</h3>
-        <p>Ligue para a clínica ou clique no botão de voz no site. A nossa assistente AI atende.</p>
+        <h3>📞 Call or Speak</h3>
+        <p>Call the clinic or click the voice button on the site. Our AI assistant answers.</p>
       </div>
       <div class="step">
         <div class="step-number">2</div>
-        <h3>🗣️ Diz o que precisa</h3>
-        <p>"Quero marcar dermatologia para quarta de manhã." Natural, como se falasse com a recepcionista.</p>
+        <h3>🗣️ Say What You Need</h3>
+        <p>"I want to book dermatology for Wednesday morning." Natural, like talking to a receptionist.</p>
       </div>
       <div class="step">
         <div class="step-number">3</div>
-        <h3>✅ Confirmação</h3>
-        <p>A assistente verifica a disponibilidade, marca e envia confirmação por SMS/WhatsApp.</p>
+        <h3>✅ Confirmation</h3>
+        <p>The assistant checks availability, books, and sends confirmation via SMS/WhatsApp.</p>
       </div>
     </div>
   </div>
@@ -355,25 +355,25 @@ footer a:hover{color:#fff}
 <section class="section" id="voice">
   <div class="section-inner">
     <div class="section-title">
-      <h2>🎧 Assistente com Voz AI</h2>
-      <p>A nossa recepcionista virtual está disponível 24/7 para marcar consultas, esclarecer dúvidas e agilizar o seu atendimento.</p>
+      <h2>🎧 Assistente com AI Voice</h2>
+      <p>Our virtual receptionist is available 24/7 to book appointments, answer questions, and streamline your visit.</p>
     </div>
     <div class="voice-cards">
       <div class="voice-card">
-        <h3>📱 Marcação Instantânea</h3>
-        <p>Sem espera em linha. A assistente vê os horários livres e marca na hora.</p>
+        <h3>📱 Instant Booking</h3>
+        <p>No waiting on hold. The assistant checks available slots and books instantly.</p>
       </div>
       <div class="voice-card">
-        <h3>🌍 Disponível 24/7</h3>
-        <p>Marque consultas a qualquer hora, incluindo fins de semana e feriados.</p>
+        <h3>🌍 Available 24/7</h3>
+        <p>Book appointments anytime, including weekends and holidays.</p>
       </div>
       <div class="voice-card">
-        <h3>💬 WhatsApp Integrado</h3>
-        <p>Receba confirmações, lembretes e acompanhamento pelo WhatsApp automaticamente.</p>
+        <h3>💬 WhatsApp Integrated</h3>
+        <p>Receive confirmations, reminders, and follow-ups via WhatsApp automatically.</p>
       </div>
       <div class="voice-card">
-        <h3>📊 Agenda Sincronizada</h3>
-        <p>Integração com Google Calendar, Calendly ou SimplyBook — a clínica não precisa mudar o sistema.</p>
+        <h3>📊 Synced Calendar</h3>
+        <p>Integrates with Google Calendar, Calendly or SimplyBook — no system change needed.</p>
       </div>
     </div>
   </div>
@@ -383,71 +383,71 @@ footer a:hover{color:#fff}
 <section class="section" id="contactos">
   <div class="section-inner">
     <div class="section-title">
-      <h2>Marque a Sua Consulta</h2>
-      <p>Preencha o formulário ou ligue-nos. Ou experimente a nossa assistente virtual — o botão de voz está no canto inferior direito.</p>
+      <h2>Book Your Appointment</h2>
+      <p>Fill out the form or call us. Or try our virtual assistant — the voice button is in the bottom right corner.</p>
     </div>
     <div class="contact-grid">
       <div class="contact-form">
         <form id="bookingForm">
           <div class="form-group">
-            <label>Nome Completo</label>
-            <input type="text" id="nome" placeholder="O seu nome" required>
+            <label>Full Name</label>
+            <input type="text" id="nome" placeholder="Your name" required>
           </div>
           <div class="form-group">
             <label>Email</label>
             <input type="email" id="email" placeholder="seu@email.com" required>
           </div>
           <div class="form-group">
-            <label>Telefone</label>
+            <label>Phone</label>
             <input type="tel" id="telefone" placeholder="+351 9XX XXX XXX" required>
           </div>
           <div class="form-group">
-            <label>Serviço</label>
+            <label>Service</label>
             <select id="servico">
-              <option>Consulta Dermatologia — €85</option>
-              <option>Medicina Estética — €120</option>
-              <option>Tratamento Laser — €150</option>
-              <option>Acompanhamento — €55</option>
+              <option>Dermatology Consultation — $185</option>
+              <option>Aesthetic Medicine — $250</option>
+              <option>Laser Treatment — $350</option>
+              <option>Follow-up Visit — $125</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Mensagem (opcional)</label>
-            <textarea id="mensagem" placeholder="Preferência de horário, dúvidas..."></textarea>
+            <label>Message (optional)</label>
+            <textarea id="mensagem" placeholder="Time preference, questions..."></textarea>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">
-            📅 Pedir Marcação
+            📅 Request Appointment
           </button>
         </form>
         <div id="formFeedback" style="margin-top:16px;font-size:14px"></div>
       </div>
       <div class="contact-info">
-        <h3>Informações</h3>
+        <h3>Contact Info</h3>
         <div class="info-item">
           <div class="info-icon">📍</div>
           <div>
-            <h4>Morada</h4>
-            <p>Av. da Liberdade, 200<br>1250-147 Lisboa</p>
+            <h4>Address</h4>
+            <p>123 Medical Plaza, Suite 200<br>New York, NY 10001</p>
           </div>
         </div>
         <div class="info-item">
           <div class="info-icon">📞</div>
           <div>
-            <h4>Telefone</h4>
-            <p>+351 210 000 000</p>
+            <h4>Phone</h4>
+            <p>+1 (212) 555-0199</p>
           </div>
         </div>
         <div class="info-item">
           <div class="info-icon">💬</div>
           <div>
             <h4>WhatsApp</h4>
-            <p>+351 910 000 000</p>
+            <p>+1 (212) 555-0198</p>
           </div>
         </div>
         <div class="info-item">
           <div class="info-icon">⏰</div>
           <div>
-            <h4>Horário</h4>
-            <p>Seg–Sex: 09h–19h<br>Sáb: 09h–13h</p>
+            <h4>Hours</h4>
+            <p>Mon–Fri: 9am–7pm<br>Sat: 9am–1pm</p>
           </div>
         </div>
       </div>
@@ -456,8 +456,8 @@ footer a:hover{color:#fff}
 </section>
 
 <footer>
-  <p>© 2026 Clínica Dermavita — Este é um site de demonstração comercial</p>
-  <p style="margin-top:8px;font-size:12px;opacity:0.6">Dermavita é um projeto demo para prospecção de vendas</p>
+  <p>© 2026 Dermavita Clinic — This is a commercial demo site</p>
+  <p style="margin-top:8px;font-size:12px;opacity:0.6">Dermavita is a demo project for sales prospecting</p>
 </footer>
 
 <script>
@@ -469,13 +469,13 @@ window.addEventListener('scroll', () => {
 // Simular chat demo
 let step = 0;
 const messages = [
-  {tipo:'ia', texto:'Ótimo! Posso ajudar com: consulta dermatologia, medicina estética, tratamento laser ou acompanhamento. Qual o seu interesse?'},
-  {tipo:'cliente', texto:'Quero tratar umas manchas no rosto.'},
-  {tipo:'ia', texto:'Temos disponibilidade com a Dra. Sofia:\n• Amanhã às 14h30\n• Quinta às 10h\n• Sexta às 11h\nQual prefere?'},
-  {tipo:'cliente', texto:'Quinta às 10h está ótimo.'},
-  {tipo:'ia', texto:'Perfeito! ✔️ Consulta marcada: Quinta, 10h, com Dra. Sofia. Enviámos confirmação por WhatsApp. Alguma dúvida?'},
-  {tipo:'cliente', texto:'Não, obrigado!'},
-  {tipo:'ia', texto:'Até quinta! 🌿 Cuide da sua pele.'},
+  {tipo:'ia', texto:'Great! I can help with: dermatology consultation, aesthetic medicine, laser treatment, or follow-up visit. Which interests you?'},
+  {tipo:'cliente', texto:'I want to treat some spots on my face.'},
+  {tipo:'ia', texto:'We have availability with Dr. Sofia:\n• Tomorrow at 2:30pm\n• Thursday at 10am\n• Friday at 11am\nWhich do you prefer?'},
+  {tipo:'cliente', texto:'Thursday at 10am works great.'},
+  {tipo:'ia', texto:'Perfect! ✔️ Appointment booked: Thursday, 10am, with Dr. Sofia. We sent confirmation via WhatsApp. Any questions?'},
+  {tipo:'cliente', texto:'No thanks!'},
+  {tipo:'ia', texto:'See you Thursday! 🌿 Take care of your skin.'},
 ];
 
 const chatArea = document.getElementById('chat-demo');
@@ -485,7 +485,7 @@ function addMessage(tipo, texto) {
   const div = document.createElement('div');
   div.className = `message ${tipo}`;
   if (tipo === 'ia') {
-    div.innerHTML = '<span class="label">ASSISTENTE DERMAVITA</span>' + texto.replace(/\n/g,'<br>');
+    div.innerHTML = '<span class="label">DERMAVITA ASSISTANT</span>' + texto.replace(/\n/g,'<br>');
   } else {
     div.textContent = texto;
   }
@@ -514,7 +514,7 @@ setTimeout(nextMessage, 2000);
 document.getElementById('bookingForm').addEventListener('submit', async(e) => {
   e.preventDefault();
   const btn = e.target.querySelector('button');
-  btn.textContent = '⏳ A enviar...';
+  btn.textContent = '⏳ Sending...';
   btn.disabled = true;
 
   const data = {
@@ -537,10 +537,10 @@ document.getElementById('bookingForm').addEventListener('submit', async(e) => {
     e.target.reset();
   } catch(err) {
     document.getElementById('formFeedback').innerHTML =
-      `<span style="color:#c9785c">❌ Erro ao enviar. Tente novamente.</span>`;
+      `<span style="color:#c9785c">❌ Error sending. Please try again.</span>`;
   }
 
-  btn.textContent = '📅 Pedir Marcação';
+  btn.textContent = '📅 Request Appointment';
   btn.disabled = false;
 });
 </script>
@@ -559,12 +559,12 @@ document.getElementById('bookingForm').addEventListener('submit', async(e) => {
         position: "bottom-right", offset: "40px",
         idle:{
           color:"#1a6e5c", type:"pill",
-          title:"Fale connosco 🎤", subtitle:"Assistente Dermavita",
+          title:"Talk to us 🎤", subtitle:"Dermavita Assistant",
           icon:"https://unpkg.com/lucide-static@0.321.0/icons/phone.svg",
         },
         active:{
           color:"#c9785c", type:"pill",
-          title:"Chamada em curso...", subtitle:"Clique para terminar",
+          title:"Call in progress...", subtitle:"Click to end",
           icon:"https://unpkg.com/lucide-static@0.321.0/icons/phone-off.svg",
         },
       }
@@ -578,7 +578,7 @@ document.getElementById('bookingForm').addEventListener('submit', async(e) => {
 """
 
 
-# ── ROTAS ──────────────────────────────────────────────────────────────────
+# ── ROUTES ──────────────────────────────────────────────────────────────────
 
 @app.get("/", response_class=HTMLResponse)
 async def index():
@@ -614,40 +614,40 @@ async def criar_reserva(request: Request):
             s["status"] = "ocupado"
             s["cliente"] = nome
             log.info(f"📅 Marcação: {nome} → {s['data']} às {s['hora']} ({servico})")
-            return {"ok": True, "message": f"Pedido recebido! Entraremos em contacto em breve para confirmar."}
+            return {"ok": True, "message": f"Request received! We'll contact you shortly to confirm."}
 
-    return {"ok": False, "message": "Sem vagas disponíveis. Tente outro dia."}
+    return {"ok": False, "message": "No slots available. Please try another day."}
 
 
 @app.post("/webhook/vapi")
 async def vapi_webhook(request: Request):
     """
-    Endpoint que o Vapi chama durante/ após chamada de voz.
+    Endpoint Vapi calls during/after a voice call.
     """
     dados = await request.json()
     log.info(f"📞 Vapi event: {json.dumps(dados, indent=2)[:500]}")
 
-    # Se o cliente disse algo com "marcar", simulamos resposta
+    # If the client said something with "book", simulate response
     msg = dados.get("message", {}).get("content", "") if "message" in dados else ""
     transcript = str(dados.get("transcript", dados))
 
-    if "marcar" in transcript.lower() or "marcar" in msg.lower():
-        return {"response": "Claro! Tenho disponibilidade amanhã às 10h, 14h ou 16h. Que horário prefere?"}
+    if "book" in transcript.lower() or "book" in msg.lower():
+        return {"response": "Sure! I have availability tomorrow at 10am, 2pm or 4pm. Which time works best?"}
 
-    if "obrigado" in transcript.lower() or "obrigada" in transcript.lower():
-        return {"response": "De nada! Enviámos a confirmação por WhatsApp. Até breve! 🌿"}
+    if "thank" in transcript.lower() or "thank" in transcript.lower():
+        return {"response": "You're welcome! We sent the confirmation via WhatsApp. See you soon! 🌿"}
 
-    return {"response": "Como posso ajudar? Pode marcar consulta, saber preços ou tirar dúvidas sobre tratamentos."}
+    return {"response": "How can I help? I can book appointments, check prices, or answer questions about treatments."}
 
 
 @app.post("/api/vapi/assistant")
 async def vapi_assistant_config():
     """
-    Config que o Vapi pode buscar para configurar o assistente de voz.
+    Config Vapi can fetch to configure the voice assistant.
     """
     return {
-        "name": "Assistente Dermavita",
-        "greeting": "Olá! Bem-vindo à Clínica Dermavita. Sou a assistente virtual. Como posso ajudar?",
+        "name": "Dermavita Assistant",
+        "greeting": "Hi! Welcome to Dermavita Clinic. I'm your virtual assistant. How can I help you today?",
         "voice": {
             "provider": "elevenlabs",
             "voice_id": "21m00Tcm4TlvDq8ikWAM",
@@ -668,7 +668,7 @@ async def vapi_assistant_config():
                 }
             },
             {
-                "name": "marcar_consulta",
+                "name": "book_consulta",
                 "description": "Marca uma consulta para o cliente",
                 "parameters": {
                     "type": "object",
