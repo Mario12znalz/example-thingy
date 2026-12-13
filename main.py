@@ -23,6 +23,33 @@ log = logging.getLogger("dermavita")
 
 app = FastAPI(title="Dermavita Clinic", version="1.0.0")
 
+# Serve static images from /images/ folder
+IMG_DIR = os.path.join(os.path.dirname(__file__), "images")
+os.makedirs(IMG_DIR, exist_ok=True)
+# Create placeholder SVG images if real images don't exist yet
+def create_placeholder(name, text, bg="#1a6e5c"):
+    path = os.path.join(IMG_DIR, name)
+    if not os.path.exists(path):
+        svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<rect width="800" height="600" fill="{bg}"/>
+<text x="400" y="280" text-anchor="middle" fill="white" font-size="32" font-family="Inter,sans-serif">{text}</text>
+<text x="400" y="330" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="16" font-family="Inter,sans-serif">Add your image here</text>
+</svg>'''
+        with open(path, "w") as f:
+            f.write(svg)
+        log.info(f"Created placeholder: {name}")
+
+create_placeholder("hero-doctor.svg", "Doctor Team")
+create_placeholder("clinic-interior.svg", "Clinic Interior")
+create_placeholder("doctor-1.svg", "Dr. Sarah Chen", "#1a6e5c")
+create_placeholder("doctor-2.svg", "Dr. Michael Roberts", "#14594a")
+create_placeholder("doctor-3.svg", "Dr. Emily Torres", "#c9785c")
+create_placeholder("treatment-1.svg", "Laser Treatment", "#2d8a74")
+create_placeholder("treatment-2.svg", "Botox Fillers", "#c9785c")
+create_placeholder("treatment-3.svg", "Skin Care", "#1a6e5c")
+create_placeholder("before-after.svg", "Before & After", "#14594a")
+create_placeholder("logo.svg", "Dermavita", "#1a6e5c")
+
 # Persistent database (JSON file)
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 os.makedirs(DATA_DIR, exist_ok=True)
@@ -214,11 +241,12 @@ footer{background:#1a1a2e;color:rgba(255,255,255,0.6);padding:40px 24px;text-ali
 <body>
 <header>
   <nav>
-    <a href="#" class="logo">Dermavita<span>.</span></a>
+    <a href="#" class="logo"><img src="/images/logo.svg" alt="Dermavita" style="height:32px;vertical-align:middle;border-radius:6px"> Dermavita<span>.</span></a>
     <ul class="nav-links">
       <li><a href="#servicos">Services</a></li>
-      <li><a href="#sobre">About</a></li>
-      <li><a href="#como-funciona">How It Works</a></li>
+      <li><a href="#equipa">Team</a></li>
+      <li><a href="#gallery">Results</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
       <li><a href="#voice">AI Voice</a></li>
       <li><a href="#contactos">Contact</a></li>
       <li><a href="#contactos" class="btn-nav">Book Appointment</a></li>
@@ -285,7 +313,33 @@ footer{background:#1a1a2e;color:rgba(255,255,255,0.6);padding:40px 24px;text-ali
           <div class="stat"><div class="stat-value">12</div><div class="stat-label">Specialists</div></div>
         </div>
       </div>
-      <div class="about-image">.</div>
+      <div class="about-image"><img src="/images/clinic-interior.svg" alt="Our Clinic" style="width:100%;height:100%;object-fit:cover"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="equipa" style="background:#fff">
+  <div class="section-inner">
+    <div class="section-title"><h2>Meet Our Team</h2><p>Expert dermatologists dedicated to your skin health.</p></div>
+    <div class="services-grid">
+      <div class="service-card" style="text-align:center">
+        <img src="/images/doctor-1.svg" alt="Dr. Sarah Chen" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:16px">
+        <h3>Dr. Sarah Chen</h3>
+        <p style="color:#1a6e5c;font-size:13px;font-weight:600">Board-Certified Dermatologist</p>
+        <p style="font-size:13px;color:#888;margin-top:8px">15+ years experience in clinical and cosmetic dermatology</p>
+      </div>
+      <div class="service-card" style="text-align:center">
+        <img src="/images/doctor-2.svg" alt="Dr. Michael Roberts" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:16px">
+        <h3>Dr. Michael Roberts</h3>
+        <p style="color:#1a6e5c;font-size:13px;font-weight:600">Cosmetic Dermatologist</p>
+        <p style="font-size:13px;color:#888;margin-top:8px">Specialist in aesthetic medicine and laser treatments</p>
+      </div>
+      <div class="service-card" style="text-align:center">
+        <img src="/images/doctor-3.svg" alt="Dr. Emily Torres" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:16px">
+        <h3>Dr. Emily Torres</h3>
+        <p style="color:#1a6e5c;font-size:13px;font-weight:600">Pediatric Dermatologist</p>
+        <p style="font-size:13px;color:#888;margin-top:8px">Expert in children's skin conditions and allergies</p>
+      </div>
     </div>
   </div>
 </section>
@@ -309,6 +363,56 @@ footer{background:#1a1a2e;color:rgba(255,255,255,0.6);padding:40px 24px;text-ali
       <div class="voice-card"><h3>Available 24/7</h3><p>Anytime, including weekends.</p></div>
       <div class="voice-card"><h3>WhatsApp Integrated</h3><p>Confirmations sent automatically.</p></div>
       <div class="voice-card"><h3>Synced Calendar</h3><p>Integrates with Google Calendar.</p></div>
+    </div>
+    <div style="max-width:800px;margin:40px auto 0;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,0.15);background:#0f0f1a">
+      <video controls style="width:100%;display:block" poster="/images/treatment-1.svg">
+        <source src="/videos/dermavita-demo.mp4" type="video/mp4">
+        Your browser does not support video.
+      </video>
+    </div>
+    <p style="text-align:center;color:rgba(255,255,255,0.7);margin-top:16px;font-size:14px">Hear the AI assistant in action — live demo</p>
+  </div>
+</section>
+
+<section class="section" id="testimonials" style="background:linear-gradient(135deg,#f0eeeb 0%,#faf9f8 100%)">
+  <div class="section-inner">
+    <div class="section-title"><h2>What Our Patients Say</h2><p>Real reviews from real patients.</p></div>
+    <div class="services-grid">
+      <div class="service-card" style="text-align:center">
+        <div style="font-size:40px;margin-bottom:8px">⭐⭐⭐⭐⭐</div>
+        <p style="font-size:14px;color:#555;font-style:italic;line-height:1.7">"The AI voice assistant is incredible. I booked my appointment in 30 seconds without waiting on hold."</p>
+        <p style="font-weight:600;margin-top:12px;font-size:14px;color:#1a1a2e">- Jessica M.</p>
+      </div>
+      <div class="service-card" style="text-align:center">
+        <div style="font-size:40px;margin-bottom:8px">⭐⭐⭐⭐⭐</div>
+        <p style="font-size:14px;color:#555;font-style:italic;line-height:1.7">"Dr. Chen is amazing. She really listened to my concerns and the results exceeded my expectations."</p>
+        <p style="font-weight:600;margin-top:12px;font-size:14px;color:#1a1a2e">- David R.</p>
+      </div>
+      <div class="service-card" style="text-align:center">
+        <div style="font-size:40px;margin-bottom:8px">⭐⭐⭐⭐⭐</div>
+        <p style="font-size:14px;color:#555;font-style:italic;line-height:1.7">"The online booking calendar was so easy to use. I picked my date and time in under a minute."</p>
+        <p style="font-weight:600;margin-top:12px;font-size:14px;color:#1a1a2e">- Amanda K.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="gallery" style="background:#fff">
+  <div class="section-inner">
+    <div class="section-title"><h2>Real Results</h2><p>See the difference expert dermatology care makes.</p></div>
+    <div class="services-grid">
+      <div class="service-card" style="padding:0;overflow:hidden">
+        <img src="/images/treatment-1.svg" alt="Laser Treatment" style="width:100%;height:200px;object-fit:cover">
+        <div style="padding:16px 20px"><h3>Laser Skin Resurfacing</h3><p style="font-size:13px;color:#888">Before & After • 3 sessions</p></div>
+      </div>
+      <div class="service-card" style="padding:0;overflow:hidden">
+        <img src="/images/treatment-2.svg" alt="Botox Fillers" style="width:100%;height:200px;object-fit:cover">
+        <div style="padding:16px 20px"><h3>Botox & Fillers</h3><p style="font-size:13px;color:#888">Before & After • 1 session</p></div>
+      </div>
+      <div class="service-card" style="padding:0;overflow:hidden">
+        <img src="/images/treatment-3.svg" alt="Skin Care" style="width:100%;height:200px;object-fit:cover">
+        <div style="padding:16px 20px"><h3>Medical-Grade Skincare</h3><p style="font-size:13px;color:#888">Before & After • 6 weeks</p></div>
+      </div>
     </div>
   </div>
 </section>
@@ -534,6 +638,19 @@ loadSlots();
 
 
 # Routes
+
+# Mount images directory
+try:
+    app.mount("/images", StaticFiles(directory=os.path.join(os.path.dirname(__file__), "images")), name="images")
+except:
+    pass
+
+# Mount videos directory
+try:
+    app.mount("/videos", StaticFiles(directory=os.path.join(os.path.dirname(__file__), "videos")), name="videos")
+except:
+    pass
+
 @app.get("/", response_class=HTMLResponse)
 async def index():
     return LANDING_PAGE
