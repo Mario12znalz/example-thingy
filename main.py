@@ -319,7 +319,7 @@ footer{background:#1a1a2e;color:rgba(255,255,255,0.6);padding:40px 24px;text-ali
           <div class="stat"><div class="stat-value">12</div><div class="stat-label">Specialists</div></div>
         </div>
       </div>
-      <div class="about-image"><img src="/images/clinic-interior.svg" alt="Our Clinic" style="width:100%;height:100%;object-fit:cover"></div>
+      <div class="about-image"><img src="/images/clinic-interior.jpg" alt="Our Clinic" style="width:100%;height:100%;object-fit:cover"></div>
     </div>
   </div>
 </section>
@@ -329,13 +329,13 @@ footer{background:#1a1a2e;color:rgba(255,255,255,0.6);padding:40px 24px;text-ali
     <div class="section-title"><h2>Meet Our Team</h2><p>Expert dermatologists dedicated to your skin health.</p></div>
     <div class="services-grid">
       <div class="service-card" style="text-align:center">
-        <img src="/images/doctor-1.svg" alt="Dr. Sarah Chen" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:16px">
-        <h3>Dr. Sarah Chen</h3>
-        <p style="color:#1a6e5c;font-size:13px;font-weight:600">Board-Certified Dermatologist</p>
-        <p style="font-size:13px;color:#888;margin-top:8px">15+ years experience in clinical and cosmetic dermatology</p>
-      </div>
-      <div class="service-card" style="text-align:center">
-        <img src="/images/doctor-2.svg" alt="Dr. Michael Roberts" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:16px">
+        <img src="/images/doctor-main.jpg" alt="Doctor" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:16px">
+                <h3>Dra.</h3>
+                <p style="color:#1a6e5c;font-size:13px;font-weight:600">Board-Certified Dermatologist</p>
+                <p style="font-size:13px;color:#888;margin-top:8px">Your trusted dermatology specialist</p>
+              </div>
+              <div class="service-card" style="text-align:center">
+                <img src="/images/doctor-2.svg" alt="Dr. Michael Roberts" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:16px">
         <h3>Dr. Michael Roberts</h3>
         <p style="color:#1a6e5c;font-size:13px;font-weight:600">Cosmetic Dermatologist</p>
         <p style="font-size:13px;color:#888;margin-top:8px">Specialist in aesthetic medicine and laser treatments</p>
@@ -408,8 +408,8 @@ footer{background:#1a1a2e;color:rgba(255,255,255,0.6);padding:40px 24px;text-ali
     <div class="section-title"><h2>Real Results</h2><p>See the difference expert dermatology care makes.</p></div>
     <div class="services-grid">
       <div class="service-card" style="padding:0;overflow:hidden">
-        <img src="/images/treatment-1.svg" alt="Laser Treatment" style="width:100%;height:200px;object-fit:cover">
-        <div style="padding:16px 20px"><h3>Laser Skin Resurfacing</h3><p style="font-size:13px;color:#888">Before & After • 3 sessions</p></div>
+        <img src="/images/before-after-1.jpg" alt="Before & After" style="width:100%;height:200px;object-fit:cover">
+                <div style="padding:16px 20px"><h3>Results</h3><p style="font-size:13px;color:#888">Real patient transformation</p></div>
       </div>
       <div class="service-card" style="padding:0;overflow:hidden">
         <img src="/images/treatment-2.svg" alt="Botox Fillers" style="width:100%;height:200px;object-fit:cover">
