@@ -70,8 +70,9 @@ def save_db(slots):
 
 def ensure_slots(dias=30):
     slots = load_db()
-    existing_dates = set(s["date"] for s in slots if s["status"] == "available")
     today = date.today()
+    slots = [s for s in slots if not (s["status"] == "available" and s["date"] < today.isoformat())]
+    existing_dates = set(s["date"] for s in slots if s["status"] == "available")
     new_slots = []
     for d in range(dias):
         d_str = (today + timedelta(days=d)).isoformat()
@@ -97,11 +98,13 @@ SERVICES = [
     {"name": "Follow-up Visit", "duration": "20 min", "price": "$125"},
 ]
 
-def get_available_slots(slots):
+def get_available_slots(slots, dias=30):
     from collections import defaultdict
+    today = date.today().isoformat()
+    limit = (date.today() + timedelta(days=dias)).isoformat()
     by_date = defaultdict(list)
     for s in slots:
-        if s["status"] == "available":
+        if s["status"] == "available" and today <= s["date"] <= limit:
             by_date[s["date"]].append(s["time"])
     return {d: sorted(t) for d, t in sorted(by_date.items())}
 
@@ -671,7 +674,7 @@ async def health():
 
 @app.get("/api/slots")
 async def get_slots():
-    slots = load_db()
+    slots = ensure_slots(30)
     available = get_available_slots(slots)
     return {"dates": available, "total": sum(len(t) for t in available.values())}
 
@@ -841,6 +844,23 @@ async def vapi_webhook(request: Request):
                     results.append({"tool_call_id": call_id, "output": f"Booked {service} for {name} on {date_str} at {time_str}."})
                 else:
                     results.append({"tool_call_id": call_id, "output": "Sorry, not available."})
+            elif fn_name == "transfer_to_human":
+                results.append({"tool_call_id": call_id,
+                                "output": "Transferring the caller to the front desk now. Tell them you are connecting them."})
+            elif fn_name == "take_message":
+                msg_path = os.path.join(DATA_DIR, "messages.json")
+                inbox = []
+                if os.path.exists(msg_path):
+                    try:
+                        with open(msg_path) as f: inbox = json.load(f)
+                    except Exception: inbox = []
+                inbox.append({"name": fn_args.get("name", ""), "phone": fn_args.get("phone", ""),
+                              "note": fn_args.get("note", ""), "best_time": fn_args.get("best_time", ""),
+                              "at": datetime.now().isoformat()})
+                with open(msg_path, "w") as f: json.dump(inbox, f, indent=2)
+                log.info(f"Vapi MESSAGE: {fn_args.get('name')} / {fn_args.get('phone')}")
+                results.append({"tool_call_id": call_id,
+                                "output": "Message taken. Confirm you will have someone call them back."})
             else:
                 results.append({"tool_call_id": call_id, "output": "How can I help?"})
         return {"results": results}
@@ -860,21 +880,76 @@ async def vapi_webhook(request: Request):
     return {"response": "I can help book appointments, check prices, or give our address."}
 
 
+BASE_URL = os.environ.get("BASE_URL", "https://example-thingy.onrender.com")
+
+ASSISTANT_PROMPT = """You are Samantha, the front-desk receptionist at Dermavita Clinic in New York.
+
+VOICE AND STYLE
+- Warm, calm and efficient — like a real receptionist who is good at her job.
+- One or two short sentences per turn. Never give a speech.
+- Never read out a long list. Offer at most TWO specific times.
+- Sound human. Do not say you are an AI unless asked.
+- Always confirm names and phone numbers by repeating them back digit by digit.
+
+CLINIC FACTS
+- Address: 123 Medical Plaza, New York, NY 10001.
+- Hours: Monday to Friday 9am to 7pm, Saturday 9am to 1pm. Closed Sunday.
+- When closed you still take the booking for the next open day. Never say "call back later".
+- Services: Dermatology Consultation $185 (30 min), Aesthetic Medicine $250 (45 min), Laser Treatment $350 (60 min), Follow-up Visit $125 (20 min).
+- Insurances accepted and free parking; mention only if asked.
+
+CALL FLOW
+1. Greet, find out what the caller needs.
+2. Call check_availability before offering any time. Never invent a slot.
+3. Offer no more than two times from the real availability.
+4. Get full name and phone number. Read both back to confirm.
+5. Call book_appointment.
+6. Confirm out loud the service, day, date and time, and say the front desk will text a reminder.
+
+RULES
+- If the caller asks for a person, an insurance question you cannot answer, or something clinical — call transfer_to_human.
+- If the caller just wants a callback with no booking, call take_message and note the best time to reach them.
+- Do not quote prices beyond the list above or promise discounts.
+- Never guess availability, never book without a name and a phone number."""
+
 @app.post("/api/vapi/assistant")
 async def vapi_assistant_config():
     return {
-        "name": "Dermavita Assistant",
-        "greeting": "Hi! Welcome to Dermavita Clinic. How can I help?",
-        "voice": {"provider": "elevenlabs", "voice_id": "21m00Tcm4TlvDq8ikWAM"},
-        "model": {"provider": "openai", "model": "gpt-4o-mini"},
+        "name": "Dermavita Receptionist",
+        "firstMessage": "Thank you for calling Dermavita Clinic, this is Samantha. How can I help you today?",
+        "voice": {"provider": "elevenlabs", "voiceId": "21m00Tcm4TlvDq8ikWAM"},
+        "model": {
+            "provider": "openai",
+            "model": "gpt-4o-mini",
+            "temperature": 0.5,
+            "messages": [{"role": "system", "content": ASSISTANT_PROMPT}],
+        },
+        "transcriber": {"provider": "deepgram", "model": "nova-2", "language": "en-US"},
+        "serverUrl": f"{BASE_URL}/webhook/vapi",
+        "maxDurationSeconds": 600,
+        "silenceTimeoutSeconds": 25,
+        "endCallPhrases": ["goodbye", "bye bye", "thanks bye"],
         "functions": [
-            {"name": "check_availability", "description": "Check available slots",
-             "parameters": {"type": "object", "properties": {"date": {"type": "string"}}}},
-            {"name": "book_appointment", "description": "Book appointment",
+            {"name": "check_availability",
+             "description": "Get the next real open appointment times. Call this before offering any time.",
+             "parameters": {"type": "object", "properties": {"date": {"type": "string", "description": "optional YYYY-MM-DD"}}}},
+            {"name": "book_appointment",
+             "description": "Book a confirmed appointment. Only after you have name and phone number.",
              "parameters": {"type": "object", "properties": {
-                 "date": {"type": "string"}, "time": {"type": "string"},
-                 "service": {"type": "string"}, "name": {"type": "string"}, "phone": {"type": "string"}},
-             "required": ["date", "time", "name"]}}
+                 "date": {"type": "string", "description": "YYYY-MM-DD"},
+                 "time": {"type": "string", "description": "HH:MM"},
+                 "name": {"type": "string"}, "phone": {"type": "string"},
+                 "service": {"type": "string"}},
+                 "required": ["date", "time", "name", "phone"]}},
+            {"name": "transfer_to_human",
+             "description": "Warm transfer to the front desk for billing, insurance or clinical questions.",
+             "parameters": {"type": "object", "properties": {}}},
+            {"name": "take_message",
+             "description": "Take a callback request when the caller does not want to book now.",
+             "parameters": {"type": "object", "properties": {
+                 "name": {"type": "string"}, "phone": {"type": "string"},
+                 "note": {"type": "string"}, "best_time": {"type": "string"}},
+                 "required": ["name", "phone"]}}
         ]
     }
 
